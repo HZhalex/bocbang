@@ -5,10 +5,11 @@ import { type Page, test as base, expect } from '@playwright/test'
 
 const test = base.extend<{ scenario: string; app: Page }>({
   scenario: ['ready', { option: true }],
-  app: async ({ page, scenario }, use) => {
+  app: async ({ page, scenario }, use, info) => {
     // BOCBANG_PYTHON is for machines without uv, like a prepared CI step.
     const python = process.env['BOCBANG_PYTHON']
-    const script = ['e2e/server.py', scenario]
+    // Playwright empties this folder at the start of the next run.
+    const script = ['e2e/server.py', scenario, info.outputPath('data')]
     const server: ChildProcess = python
       ? spawn(python, script)
       : spawn('uv', ['run', 'python', ...script])

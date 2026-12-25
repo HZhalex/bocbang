@@ -1,11 +1,11 @@
 """The real server with a scripted model, for the browser tests.
 
-Usage: server.py SCENARIO, where SCENARIO is ``ready`` or ``no-network``. Prints its address.
+Usage: server.py SCENARIO FOLDER, where SCENARIO is ``ready`` or ``no-network``.
+Prints its address. The browser tests stop it by killing it, so it cannot clean up FOLDER.
 """
 
 import socket
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -32,15 +32,14 @@ def slowly(piece: AudioPiece) -> None:
 
 
 def main() -> None:
-    scenario = sys.argv[1]
+    scenario, folder = sys.argv[1:]
     store = ScriptedModelStore()
     if scenario == "no-network":
         store = FailsOnce(present=False, error=NoNetwork(), total_bytes=1_404_711_296)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        app = create_app(build_services(Path(folder), ScriptedEngine(slowly), store), WEB)
-        listener = socket.create_server(("127.0.0.1", 0))
-        print(f"http://127.0.0.1:{listener.getsockname()[1]}/", flush=True)
-        uvicorn.Server(uvicorn.Config(app, log_level="warning")).run(sockets=[listener])
+    app = create_app(build_services(Path(folder), ScriptedEngine(slowly), store), WEB)
+    listener = socket.create_server(("127.0.0.1", 0))
+    print(f"http://127.0.0.1:{listener.getsockname()[1]}/", flush=True)
+    uvicorn.Server(uvicorn.Config(app, log_level="warning")).run(sockets=[listener])
 
 
 if __name__ == "__main__":
