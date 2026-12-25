@@ -153,6 +153,11 @@ class TestSave:
         assert page.save("a", "txt") == "failed"
         assert page.save("gone", "txt") == "failed"
 
+        def broken_dialog(name: str) -> Path:
+            raise RuntimeError("Windows could not open the dialog")
+
+        assert PageApi(export, broken_dialog).save("a", "txt") == "failed"
+
 
 def test_data_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv("BOCBANG_DATA_DIR", raising=False)

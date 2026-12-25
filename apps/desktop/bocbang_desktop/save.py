@@ -8,8 +8,7 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from bocbang_core.application.export_transcripts import ExportTranscripts, NothingToExport
-from bocbang_core.application.manage_jobs import JobNotFound
+from bocbang_core.application.export_transcripts import ExportTranscripts
 from bocbang_core.application.ports import ExportFormat
 
 logger = logging.getLogger(__name__)
@@ -34,7 +33,7 @@ class PageApi:
             if path is None:
                 return "cancelled"
             path.write_bytes(file.content)
-        except (OSError, JobNotFound, NothingToExport):
+        except Exception:  # Whatever went wrong, the page waits for an answer.
             logger.exception("could not save")
             return "failed"
         return "saved"
