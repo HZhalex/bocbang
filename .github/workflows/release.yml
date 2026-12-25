@@ -122,4 +122,4 @@ jobs:
             Hướng dẫn đầy đủ nằm ở [trang chính](https://github.com/HZhalex/bocbang#readme). Phần mềm đi kèm và giấy phép, trong đó có các thư viện của FFmpeg theo LGPL-2.1, liệt kê trong [NOTICE](https://github.com/HZhalex/bocbang/blob/${{ github.ref_name }}/NOTICE).
         run: >
           gh release create "$GITHUB_REF_NAME" BocBang-Setup-*.exe --verify-tag
-          --title "Bóc Băng ${GITHUB_REF_NAME#v}" --notes "$NOTES" --generate-notes
+          --title "Bóc Băng ${GITHUB_REF_NAME#v}" --notes "$NOTES"
