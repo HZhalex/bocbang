@@ -1,4 +1,5 @@
 import ctypes
+import re
 import subprocess
 import sys
 import urllib.request
@@ -19,7 +20,13 @@ from bocbang_desktop import paths
 from bocbang_desktop.closing import may_close
 from bocbang_desktop.local_server import LocalServer
 from bocbang_desktop.save import PageApi
-from bocbang_desktop.windows import AlreadyOpen, SingleInstance, keep_awake, shutting_down
+from bocbang_desktop.windows import (
+    AlreadyOpen,
+    SingleInstance,
+    announce_open,
+    keep_awake,
+    shutting_down,
+)
 
 HOLD_LOCK = """
 import sys
@@ -69,6 +76,15 @@ def test_second_copy_is_refused_until_the_first_ends(tmp_path: Path) -> None:
     first.communicate()
     with SingleInstance(lock):
         pass
+
+
+def test_installer_sees_that_the_app_is_open() -> None:
+    recipe = Path(__file__).parents[1] / "packaging" / "installer.iss"
+    name = re.search("^AppMutex=(.+)$", recipe.read_text(encoding="utf-8"), re.MULTILINE)
+    assert name
+    announce_open()
+    synchronize = 0x100000
+    assert ctypes.windll.kernel32.OpenMutexW(synchronize, False, name[1])
 
 
 def test_windows_stays_awake_only_while_asked() -> None:

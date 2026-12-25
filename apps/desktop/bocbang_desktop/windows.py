@@ -57,6 +57,11 @@ class SingleInstance:
             self._file.close()
 
 
+def announce_open() -> None:
+    """Setup and Uninstall wait while this exists: AppMutex in packaging/installer.iss."""
+    ctypes.windll.kernel32.CreateMutexW(None, False, "BocBang")
+
+
 def has_webview2() -> bool:
     """Part of Windows 11; a few Windows 10 machines lack it."""
     for root, path in _WEBVIEW2_KEYS:

@@ -15,6 +15,7 @@ from bocbang_desktop.save import PageApi
 from bocbang_desktop.windows import (
     AlreadyOpen,
     SingleInstance,
+    announce_open,
     ask,
     has_webview2,
     keep_awake,
@@ -36,6 +37,7 @@ FAILED = "Bóc Băng gặp lỗi và phải đóng. Chi tiết nằm trong file:
 
 
 def main() -> None:
+    announce_open()
     folder = data_dir()
     log = _log_to(folder / "logs")
     if not has_webview2():
