@@ -7,7 +7,7 @@ Lệnh dùng cho cả dự án. Chạy ở thư mục gốc, sau `uv sync`.
 | `check.py` | Chạy mọi kiểm tra mà GitHub chạy, nhiều việc cùng lúc, chỉ in ra chỗ hỏng |
 | `check_readmes.py` | Mỗi thư mục phải có README nhắc tới mọi thứ nằm cạnh nó, và không link nào được chết |
 | `package.py` | Dựng `dist/BocBang/BocBang.exe`, thêm `--installer` để dựng cả file cài đặt |
-| `check_package.py` | Dùng thử file `.exe` như một người dùng: thêm file, đợi văn bản, tải về, đóng cửa sổ |
+| `check_package.py` | Dùng thử file `.exe` như một người dùng: thêm file, đợi văn bản, tải về, mở lần nữa, đóng cửa sổ |
 | [tests/](tests) | Test cho `check_readmes.py` |
 
 ```powershell

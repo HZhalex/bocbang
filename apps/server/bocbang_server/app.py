@@ -12,7 +12,8 @@ from bocbang_server.api.routes import make_router
 from bocbang_server.services import Services
 from bocbang_server.worker import Worker
 
-STOP_SECONDS = 2.0
+# Not worth waiting longer: a file that is not finished starts again anyway.
+STOP_SECONDS = 0.5
 
 
 def create_app(services: Services, web_dir: Path | None = None) -> FastAPI:

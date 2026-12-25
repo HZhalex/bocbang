@@ -2,6 +2,7 @@ import ctypes
 import re
 import subprocess
 import sys
+import threading
 import urllib.request
 import zipfile
 from collections.abc import AsyncIterator
@@ -16,7 +17,8 @@ from bocbang_core.application.export_transcripts import ExportTranscripts
 from bocbang_core.application.ports import ExportFormat
 from bocbang_core.testing.fakes import MemoryJobs
 from bocbang_core.testing.job_repository_contract import NOW, SEGMENT, make_job
-from bocbang_desktop import paths
+from bocbang_desktop import __main__ as main_module
+from bocbang_desktop import paths, windows
 from bocbang_desktop.closing import may_close
 from bocbang_desktop.local_server import LocalServer
 from bocbang_desktop.save import PageApi
@@ -36,6 +38,19 @@ with SingleInstance(Path(sys.argv[1])):
     print("locked", flush=True)
     sys.stdin.read()
 """
+
+
+def other_copy(lock: Path) -> "subprocess.Popen[str]":
+    """A second process that has the app open."""
+    process = subprocess.Popen(  # noqa: S603
+        [sys.executable, "-c", HOLD_LOCK, str(lock)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    assert process.stdout is not None
+    assert process.stdout.readline().strip() == "locked"
+    return process
 
 
 def test_server_answers_only_on_this_machine() -> None:
@@ -61,14 +76,7 @@ def test_server_that_cannot_start_says_so() -> None:
 
 def test_second_copy_is_refused_until_the_first_ends(tmp_path: Path) -> None:
     lock = tmp_path / "new" / "app.lock"
-    first = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-c", HOLD_LOCK, str(lock)],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    assert first.stdout is not None
-    assert first.stdout.readline().strip() == "locked"
+    first = other_copy(lock)
     with pytest.raises(AlreadyOpen), SingleInstance(lock):
         pass
     # Killed, as in a crash: the lock must not stay behind.
@@ -76,6 +84,44 @@ def test_second_copy_is_refused_until_the_first_ends(tmp_path: Path) -> None:
     first.communicate()
     with SingleInstance(lock):
         pass
+
+
+class TestOpeningAgain:
+    @pytest.fixture
+    def runs(self, monkeypatch: pytest.MonkeyPatch) -> list[Path]:
+        runs: list[Path] = []
+        monkeypatch.setattr(main_module, "_run", runs.append)
+        return runs
+
+    @pytest.mark.parametrize("has_window", [True, False])
+    def test_shows_the_window_or_waits_for_the_other_copy_to_close(
+        self, runs: list[Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, has_window: bool
+    ) -> None:
+        monkeypatch.setattr(main_module, "bring_to_front", lambda: has_window)
+        first = other_copy(tmp_path / "bocbang.lock")
+        threading.Timer(0.5, first.kill).start()
+        main_module._open(tmp_path)
+        assert runs == ([] if has_window else [tmp_path])
+        first.communicate()
+
+    def test_not_every_window_with_this_title_is_the_open_app(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # The app itself may be open on this machine.
+        monkeypatch.setattr(windows, "TITLE", "Bóc Băng (test)")
+        user32 = ctypes.windll.user32
+        hide, show_without_focus = 0, 8
+        window = user32.CreateWindowExW(
+            0, "STATIC", windows.TITLE, 0, 0, 0, 0, 0, None, None, None, None
+        )
+        # Like a folder of that name, open in Explorer.
+        user32.ShowWindow(window, show_without_focus)
+        assert not windows.bring_to_front()
+        # Like the app while it is closing.
+        monkeypatch.setattr(windows, "_APP_WINDOW", "Static")
+        user32.ShowWindow(window, hide)
+        assert not windows.bring_to_front()
+        assert user32.DestroyWindow(window)
 
 
 def test_installer_sees_that_the_app_is_open() -> None:

@@ -35,8 +35,10 @@ class App:
 
     def __init__(self, exe: Path, data: Path) -> None:
         self._started = time.monotonic()
+        self._exe = exe
         # With an empty data folder the app behaves as if it was never opened before.
-        self.process = subprocess.Popen([exe], env={**os.environ, "BOCBANG_DATA_DIR": str(data)})
+        self._environment = {**os.environ, "BOCBANG_DATA_DIR": str(data)}
+        self.process = subprocess.Popen([exe], env=self._environment)
         self._log = data / "logs" / "bocbang.log"
         self._address = self._wait_for_address()
 
@@ -65,6 +67,12 @@ class App:
     def _send(self, request: urllib.request.Request) -> bytes:
         with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
             return bytes(response.read())
+
+    def open_again(self) -> None:
+        """The second copy shows the open window and ends. A message would wait for a click."""
+        subprocess.run([self._exe], env=self._environment, check=True, timeout=CLOSE_SECONDS)
+        assert self.process.poll() is None, "the first copy closed"
+        print("opening it twice shows the same window")
 
     def close(self) -> None:
         """Without /F, taskkill clicks the window's close button. It fails if there is none."""
@@ -139,6 +147,7 @@ def main() -> None:
         app = App(wanted.exe, data)
         try:
             use(app)
+            app.open_again()
             app.close()
         finally:
             app.process.kill()

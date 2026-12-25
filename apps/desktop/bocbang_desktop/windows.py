@@ -22,7 +22,9 @@ _ES_SYSTEM_REQUIRED = 0x1
 _SM_SHUTTINGDOWN = 0x2000
 _MB_YESNO, _MB_QUESTION, _MB_INFORMATION, _MB_SECOND_IS_DEFAULT = 0x4, 0x20, 0x40, 0x100
 _IDYES = 6
-_TITLE = "Bóc Băng"
+_SW_RESTORE = 9
+_APP_WINDOW = "WindowsForms"
+TITLE = "Bóc Băng"
 
 
 class AlreadyOpen(Exception):
@@ -57,6 +59,23 @@ class SingleInstance:
             self._file.close()
 
 
+def bring_to_front() -> bool:
+    """Show the window that is open already. Return False when there is none."""
+    user32 = ctypes.windll.user32
+    kind = ctypes.create_unicode_buffer(256)
+    window = 0
+    while window := user32.FindWindowExW(None, wintypes.HWND(window), None, TITLE):
+        user32.GetClassNameW(window, kind, len(kind))
+        # A folder that is open in Explorer can have the same title. A window that is closing
+        # is hidden first.
+        if kind.value.startswith(_APP_WINDOW) and user32.IsWindowVisible(window):
+            if user32.IsIconic(window):
+                user32.ShowWindow(window, _SW_RESTORE)
+            user32.SetForegroundWindow(window)
+            return True
+    return False
+
+
 def announce_open() -> None:
     """Setup and Uninstall wait while this exists: AppMutex in packaging/installer.iss."""
     ctypes.windll.kernel32.CreateMutexW(None, False, "BocBang")
@@ -89,16 +108,22 @@ def keep_awake() -> Iterator[None]:
         set_state(_ES_CONTINUOUS)
 
 
+def end_process() -> None:
+    """End at once. ``os._exit`` waits two seconds for .NET, which the window is made with."""
+    kernel32 = ctypes.windll.kernel32
+    kernel32.TerminateProcess(wintypes.HANDLE(kernel32.GetCurrentProcess()), 0)
+
+
 def shutting_down() -> bool:
     return bool(ctypes.windll.user32.GetSystemMetrics(_SM_SHUTTINGDOWN))
 
 
 def show_message(text: str) -> None:
-    ctypes.windll.user32.MessageBoxW(None, text, _TITLE, _MB_INFORMATION)
+    ctypes.windll.user32.MessageBoxW(None, text, TITLE, _MB_INFORMATION)
 
 
 def ask(text: str, window: int) -> bool:
     """Yes or no, in front of the given window. Enter means no."""
     buttons = _MB_YESNO | _MB_QUESTION | _MB_SECOND_IS_DEFAULT
-    answer: int = ctypes.windll.user32.MessageBoxW(wintypes.HWND(window), text, _TITLE, buttons)
+    answer: int = ctypes.windll.user32.MessageBoxW(wintypes.HWND(window), text, TITLE, buttons)
     return answer == _IDYES
