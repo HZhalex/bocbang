@@ -38,6 +38,10 @@ Hai mục mở xếp trên nó đều là nhiều model ghép lại, không dùn
 
 **Tải thẳng được, không cần tài khoản.** Model không bị khoá, nên ứng dụng không bao giờ hỏi token Hugging Face.
 
+## Điểm yếu đã gặp
+
+**Hiếm khi có một đoạn ra chữ mà không có dấu câu.** Lúc đo chỉ gặp ở một đoạn của bản ghi 17 phút, còn 75 đoạn podcast và 70 đoạn giọng đọc khác đều bình thường. Model không có tuỳ chọn nào cho việc này. Nhận lại đoạn đó với chút khoảng lặng ở đầu thì dấu câu trở lại, nhưng chuyện hiếm như vậy chưa đáng để thêm một cơ chế chạy lại.
+
 ## Cách tải
 
 Địa chỉ trong [`catalog.py`](../../packages/adapters/bocbang_adapters/model_store/catalog.py) ghim đúng một phiên bản và mã SHA-256. File trên mạng có đổi thì bản đã phát hành vẫn tải đúng file cũ, tải hỏng thì bị phát hiện. Model không nằm trong bản cài để bản cài chỉ nặng hơn 30 MB.
