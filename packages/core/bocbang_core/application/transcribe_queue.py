@@ -63,14 +63,15 @@ class TranscribeQueue:
         self._keep_awake = keep_awake
 
     def recover(self) -> None:
-        """Call once at start-up: the app may have been closed in the middle of a file."""
-        known = set()
+        """Call once at start-up: the app may have been closed at any moment."""
+        needed = set()
         for job in self._jobs.all():
-            known.add(job.id)
             if job.status is JobStatus.RUNNING:
                 self._jobs.restart(job.requeue())
+            if job.status in (JobStatus.QUEUED, JobStatus.RUNNING) or job.can_retry:
+                needed.add(job.id)
         for job_id in self._sources.ids():
-            if job_id not in known:
+            if job_id not in needed:
                 self._sources.delete(job_id)
 
     def run_next(self, should_stop: Callable[[], bool] = lambda: False) -> bool:

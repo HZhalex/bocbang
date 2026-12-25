@@ -96,7 +96,8 @@ def test_a_batch_from_upload_to_zip(app: App) -> None:
         "talk.m4a",
     ]
     assert state["speed"] > 0
-    assert app.uploads() == []
+    # The audio is deleted right after the file is marked as done, not before.
+    app.wait(lambda s: app.uploads() == [])
 
     job_id = state["jobs"][0]["id"]
     text = app.client.get(f"/api/jobs/{job_id}/text").json()

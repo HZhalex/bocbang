@@ -213,11 +213,16 @@ class TestQueue:
         world.queue.run_next()
         assert world.status(job.id) is JobStatus.DONE
 
-    def test_recover_clears_audio_nobody_owns(self, world: World) -> None:
-        kept = world.send()
-        world.sources.files["orphan"] = b""
+    def test_recover_clears_audio_nobody_needs(self, world: World) -> None:
+        done, can_retry, waiting = world.send(), world.send(), world.send()
+        world.queue.run_next()
+        world.engine.before = _raise_on_piece(1)
+        world.queue.run_next()
+        # The app closed right between saving the text and deleting the audio.
+        world.sources.files[done.id] = b""
+        world.sources.files["unknown"] = b""
         world.queue.recover()
-        assert list(world.sources.files) == [kept.id]
+        assert list(world.sources.files) == [can_retry.id, waiting.id]
 
     def test_measures_speed(self, world: World) -> None:
         assert world.speed.times_realtime is None

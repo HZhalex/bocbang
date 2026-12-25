@@ -21,7 +21,8 @@ class FileSources:
         return self._directory / f"{job_id}{_SUFFIX}"
 
     def delete(self, job_id: str) -> None:
-        # Windows refuses to delete a file that is being read. The queue deletes it afterwards.
+        # Windows refuses while the file is being read. The queue tries again when it is done with
+        # the file, and once more the next time the app starts.
         with contextlib.suppress(PermissionError):
             self.path(job_id).unlink(missing_ok=True)
 

@@ -20,7 +20,7 @@ def create_app(services: Services, web_dir: Path | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Before the first upload, because it also deletes audio that belongs to no job.
+        # Before the first upload, because it also deletes audio that no job needs.
         services.queue.recover()
         worker.start()
         yield
