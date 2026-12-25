@@ -40,7 +40,7 @@ Hai mục mở xếp trên nó đều là nhiều model ghép lại, không dùn
 
 ## Cách tải
 
-Địa chỉ trong [`catalog.py`](../../packages/adapters/bocbang_adapters/model_store/catalog.py) ghim đúng một phiên bản và mã SHA-256. File trên mạng có đổi thì bản đã phát hành vẫn tải đúng file cũ, tải hỏng thì bị phát hiện. Model không nằm trong bản cài để bản cài chỉ nặng 49 MB.
+Địa chỉ trong [`catalog.py`](../../packages/adapters/bocbang_adapters/model_store/catalog.py) ghim đúng một phiên bản và mã SHA-256. File trên mạng có đổi thì bản đã phát hành vẫn tải đúng file cũ, tải hỏng thì bị phát hiện. Model không nằm trong bản cài để bản cài chỉ nặng hơn 30 MB.
 
 ## Khi nào xem lại
 

@@ -1,0 +1,73 @@
+name: pyav
+
+# Builds the PyAV that pyproject.toml points to. Start it by hand after changing third_party/pyav.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Add FFmpeg's build tools to MSYS2
+        run: C:\msys64\usr\bin\bash.exe -lc 'pacman -S --noconfirm --needed make nasm diffutils'
+      - name: Build
+        shell: cmd
+        env:
+          # Lets the MSYS2 shell see Visual Studio and start in this folder.
+          MSYS2_PATH_TYPE: inherit
+          CHERE_INVOKING: 1
+        run: |
+          for /f "delims=" %%p in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath') do call "%%p\VC\Auxiliary\Build\vcvars64.bat"
+          C:\msys64\usr\bin\bash.exe -l third_party/pyav/build.sh build/pyav
+      - name: Read every kind of recording with it
+        run: |
+          uv sync --locked
+          uv pip install --reinstall-package av (Get-Item build/pyav/wheel/*.whl)
+          uv run --no-sync pytest packages/adapters/tests/test_audio.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pyav
+          path: |
+            build/pyav/wheel/av-*.whl
+            build/pyav/ffmpeg-*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only this job may write, and it runs none of the project's code.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pyav
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: |
+            **Đây không phải ứng dụng Bóc Băng.** Bản cài ứng dụng nằm ở [trang này](https://github.com/HZhalex/bocbang/releases/latest).
+
+            Đây là thư viện đọc audio mà ứng dụng dùng, cùng mã nguồn FFmpeg đã dùng để dựng nó. `uv sync` tự tải về, không cần tải tay. Đừng xoá trang này: mã nguồn của các bản đã phát hành trỏ tới đây.
+
+            Vì sao có nó: [third_party/pyav](https://github.com/HZhalex/bocbang/tree/main/third_party/pyav).
+        run: |
+          wheel=$(basename wheel/av-*.whl)
+          version=$(cut -d- -f2 <<< "$wheel")
+          gh release create "pyav-${version/+/-}" "wheel/$wheel" ffmpeg-*.tar.xz --latest=false \
+            --target "$GITHUB_SHA" --title "PyAV $version (thư viện, không phải ứng dụng)" --notes "$NOTES"

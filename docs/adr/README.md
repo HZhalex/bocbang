@@ -10,5 +10,6 @@ Mỗi file ghi một quyết định có ảnh hưởng lâu dài. Khi đổi m�
 | [0004](0004-hang-doi-tuan-tu.md) | Làm từng file một, dùng hết số nhân thật |
 | [0005](0005-hoi-trang-thai-moi-giay.md) | Giao diện hỏi trạng thái mỗi giây |
 | [0006](0006-tu-luu-file.md) | Tự mở hộp thoại lưu, không tải qua trình duyệt |
+| [0007](0007-ffmpeg-chi-doc-am-thanh.md) | Tự dựng FFmpeg, chỉ giữ phần đọc âm thanh |
 
 Mọi số đo tốc độ trong đây lấy trên cùng một máy: laptop Intel Core Ultra 5 125H (14 nhân, 18 luồng), RAM 16 GB, Windows 11, tháng 12/2026.

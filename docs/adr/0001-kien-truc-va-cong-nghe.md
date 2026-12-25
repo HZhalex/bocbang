@@ -31,7 +31,7 @@ flowchart TB
 | Cửa sổ | pywebview + WebView2 | WebView2 có sẵn trong Windows 11, tự cập nhật | Electron: kèm nguyên một trình duyệt. Tauri: thêm Rust mà vẫn phải kèm Python |
 | Giao diện | React 19, TypeScript, Vite | Nhiều thứ đổi cùng lúc (danh sách, tiến độ, văn bản) nên cần giao diện theo trạng thái; Testing Library test đúng thứ người dùng thấy; dễ tìm người bảo trì nhất | Vue, Svelte: làm được tương đương. HTML thuần: phải tự đồng bộ trạng thái |
 | Lưu danh sách và văn bản | SQLite | Có sẵn trong Python; một file; tiến độ và văn bản được ghi cùng lúc nên tắt ngang không lệch | File JSON: hỏng nếu tắt giữa lúc ghi. PostgreSQL: người dùng phải cài server |
-| Đọc audio | PyAV | Kèm sẵn thư viện FFmpeg nên người dùng không phải cài gì; đọc từng phần nên file dài không chiếm RAM | soundfile: không đọc được M4A, AAC, WMA |
+| Đọc audio | PyAV | Kèm sẵn thư viện FFmpeg nên người dùng không phải cài gì; đọc từng phần nên file dài không chiếm RAM. FFmpeg là bản tự dựng, xem [0007](0007-ffmpeg-chi-doc-am-thanh.md) | soundfile: không đọc được M4A, AAC, WMA |
 | Chạy model | transcribe.cpp | Xem [0003](0003-chi-chay-cpu.md) | |
 | File Word | python-docx | Tạo `.docx` thật, không cần cài Word | |
 | Thư viện Python | uv | Một file khoá cho cả monorepo, tự tải đúng bản Python | pip: không hiểu monorepo |
