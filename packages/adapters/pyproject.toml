@@ -1,0 +1,14 @@
+[project]
+name = "bocbang-adapters"
+version = "0" # Never published. The app's version is in the root pyproject.toml.
+description = "Nối core với audio, model, ổ đĩa và định dạng file"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = ["av>=19.1", "bocbang-core", "numpy>=2", "psutil>=7", "python-docx>=1.2", "transcribe-cpp==0.6.0", "truststore>=0.10.5"]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
