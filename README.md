@@ -25,9 +25,9 @@ Nếu Windows chặn hẳn và không có nút **Run anyway**, máy đó đang b
 
 Đo trên laptop Intel Core Ultra 5 125H, RAM 16 GB, chỉ dùng CPU:
 
-| | |
+| Đo gì | Kết quả |
 | --- | --- |
-| Một giờ audio | khoảng 10 phút |
+| Thời gian cho một giờ audio | khoảng 10 phút |
 | Từ sai | 3,0% với bản ghi 17 phút giọng đọc rõ (LibriSpeech) |
 | RAM lúc đang bóc | khoảng 1,8 GB |
 
@@ -58,7 +58,7 @@ Máy yếu hơn sẽ chậm hơn. Ghi âm ồn, nhiều người nói chen nhau 
 Monorepo Python và TypeScript theo kiến trúc sạch: phụ thuộc chỉ đi từ ngoài vào trong, và có công cụ chặn nếu viết ngược.
 
 ```mermaid
-flowchart LR
+flowchart TB
   web["apps/web<br>React"] -- HTTP --> server
   desktop["apps/desktop<br>cửa sổ Windows"] --> server["apps/server<br>FastAPI, hàng đợi"]
   server --> adapters["packages/adapters<br>model, audio, SQLite"]

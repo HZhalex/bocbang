@@ -40,14 +40,20 @@ jobs:
 
       # From here on this is a machine that never had the app, made to look like a new one:
       # few root certificates, and a user whose name has accents.
-      - name: Forget root certificates that Windows fetches on demand
-        run: Get-ChildItem Cert:\LocalMachine\AuthRoot | Remove-Item
-      - name: Install
+      - name: Forget root certificates, and let Windows fetch them on demand again
+        run: |
+          # GitHub installs all of them in advance and turns the fetching off.
+          Remove-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\SystemCertificates\AuthRoot DisableRootAutoUpdate
+          Get-ChildItem Cert:\LocalMachine\AuthRoot, Cert:\LocalMachine\Root |
+            Where-Object Subject -notmatch 'Microsoft' | Remove-Item
+      - name: Install, then install over it as an update does
         run: |
           $setup = Get-Item dist/BocBang-Setup-*.exe
           $options = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log `"/DIR=$env:APP_FOLDER`""
-          $run = Start-Process $setup $options -Wait -PassThru
-          if ($run.ExitCode -ne 0) { Get-Content install.log; throw "setup ended with $($run.ExitCode)" }
+          foreach ($round in 1, 2) {
+            $run = Start-Process $setup $options -Wait -PassThru
+            if ($run.ExitCode -ne 0) { Get-Content install.log; throw "setup ended with $($run.ExitCode)" }
+          }
       - name: Use the installed app, model download included
         run: uv run python tools/check_package.py "$env:APP_FOLDER\BocBang.exe"
       - name: Remove
@@ -78,4 +84,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Bóc Băng ${GITHUB_REF_NAME#v}" --generate-notes BocBang-Setup-*.exe
+          NOTES: |
+            Tải file `BocBang-Setup-….exe` ở dưới rồi mở nó.
+
+            Windows có thể hiện "Windows protected your PC" vì bản cài chưa có chữ ký số. Bấm **More info**, rồi **Run anyway**. Lần mở đầu, ứng dụng tải thêm bộ nhận giọng nói (1,4 GB), chỉ một lần.
+
+            Hướng dẫn đầy đủ nằm ở [trang chính](https://github.com/HZhalex/bocbang#readme).
+        run: >
+          gh release create "$GITHUB_REF_NAME" BocBang-Setup-*.exe --verify-tag
+          --title "Bóc Băng ${GITHUB_REF_NAME#v}" --notes "$NOTES" --generate-notes

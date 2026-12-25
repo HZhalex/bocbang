@@ -13,7 +13,7 @@ Cần một ứng dụng chạy tại máy, nhận nhiều file audio tiếng An
 **Kiến trúc sạch, phụ thuộc chỉ đi vào trong.**
 
 ```mermaid
-flowchart LR
+flowchart TB
   web["apps/web<br>React"] -- HTTP --> server
   desktop["apps/desktop<br>cửa sổ"] --> server["apps/server<br>API, ghép nối"]
   server --> adapters["packages/adapters<br>model, audio, SQLite"]
@@ -39,7 +39,7 @@ flowchart LR
 | Test | pytest, Vitest, Playwright | Playwright chạy trên Edge, cùng nhân với WebView2 | |
 | Kiểm mã | ruff, mypy `strict`, import-linter | Bắt lỗi kiểu, lỗi thói quen và lỗi kiến trúc trước khi chạy | |
 
-Thư viện chuẩn được ưu tiên: tải model dùng `urllib`, cơ sở dữ liệu dùng `sqlite3`. Mỗi thư viện thêm vào là một thứ phải cập nhật và đóng gói.
+Thư viện chuẩn được ưu tiên: tải model dùng `urllib`, cơ sở dữ liệu dùng `sqlite3`. Chỗ nào thư viện chuẩn không đủ thì mới thêm, ví dụ [`truststore` cho việc kiểm tra chứng chỉ](../../packages/adapters/bocbang_adapters/model_store/README.md). Mỗi thư viện thêm vào là một thứ phải cập nhật và đóng gói.
 
 ## Đổi lại
 

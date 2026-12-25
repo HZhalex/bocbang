@@ -3,9 +3,11 @@
 | File | Khi nào chạy | Việc |
 | --- | --- | --- |
 | `check.yml` | Mỗi lần đẩy lên `main` và mỗi pull request | Chạy [`tools/check.py`](../../tools/check.py) trên Windows |
-| `release.yml` | Khi có tag `v…`, hoặc bấm tay | Dựng bản cài, cài lên một máy Windows sạch, dùng thử với model thật, gỡ ra, rồi đăng lên Releases |
+| `release.yml` | Khi có tag `v…`, hoặc bấm tay | Dựng bản cài, cài lên một máy Windows chưa từng có nó, cài đè như khi cập nhật, dùng thử với model thật, gỡ ra, rồi đăng lên Releases |
 
 Bấm tay thì `release.yml` làm đủ các bước trừ việc đăng, nên dùng để thử trước khi phát hành.
+
+Máy dùng thử được làm cho giống máy của người dùng mới: thư mục cài và thư mục dữ liệu có dấu tiếng Việt, và không có sẵn chứng chỉ gốc nào ngoài của Microsoft.
 
 Quy ước:
 
