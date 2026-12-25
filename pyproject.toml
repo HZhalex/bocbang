@@ -18,11 +18,15 @@ dev = [
 
 [tool.uv]
 package = false
+# The app is packed together with its Python, so everyone must build with the same one.
+python-preference = "only-managed"
 
 [tool.uv.workspace]
 members = ["packages/core", "packages/adapters", "apps/server", "apps/desktop"]
 
 [tool.uv.sources]
+# The PyAV on PyPI has GPL parts. This one is built by .github/workflows/pyav.yml, see docs/adr/0007.
+av = { url = "https://github.com/HZhalex/bocbang/releases/download/pyav-19.1.0-bocbang.1/av-19.1.0%2Bbocbang.1-cp312-abi3-win_amd64.whl", marker = "sys_platform == 'win32'" }
 bocbang-core = { workspace = true }
 bocbang-adapters = { workspace = true }
 bocbang-server = { workspace = true }

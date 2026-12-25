@@ -1,18 +1,36 @@
 Bóc Băng
 Copyright 2026 HZhalex
 
-Bản cài đặt của Bóc Băng chứa các phần mềm sau, mỗi phần giữ giấy phép riêng:
+Mã nguồn của Bóc Băng theo giấy phép Apache 2.0, xem file LICENSE.
+
+Bản cài đặt chứa thêm các phần mềm dưới đây, mỗi phần giữ giấy phép riêng. Toàn văn các giấy phép
+nằm trong thư mục _internal của ứng dụng: trong những thư mục có tên kết thúc bằng .dist-info,
+trong thư mục licenses, và trong file web\licenses.md.
+
+FFmpeg
+
+  Bóc Băng đọc audio bằng các thư viện của FFmpeg 9.1, theo giấy phép LGPL-2.1-or-later. Chúng là các
+  file DLL riêng trong _internal\av.libs, bạn có thể thay bằng bản do mình tự dựng. Mã nguồn đúng bản này:
+  https://github.com/HZhalex/bocbang/releases/tag/pyav-19.1.0-bocbang.1
+  Cách dựng: https://github.com/HZhalex/bocbang/tree/main/third_party/pyav
+
+Các phần mềm khác
 
   transcribe.cpp, ggml, miniz    MIT                https://github.com/handy-computer/transcribe.cpp
+  Silero VAD                     MIT                https://github.com/snakers4/silero-vad
   PyAV                           BSD-3-Clause       https://github.com/PyAV-Org/PyAV
-  FFmpeg (các file DLL riêng)    LGPL-3.0-or-later  https://ffmpeg.org, mã nguồn build: https://github.com/PyAV-Org/pyav-ffmpeg
   Python                         PSF-2.0            https://www.python.org
-  NumPy                          BSD-3-Clause       https://numpy.org
+  OpenSSL (trong Python)         Apache-2.0         https://www.openssl.org
+  NumPy, OpenBLAS                BSD-3-Clause       https://numpy.org
   FastAPI, Pydantic              MIT                https://fastapi.tiangolo.com
   Starlette, Uvicorn             BSD-3-Clause       https://www.starlette.io
   pywebview                      BSD-3-Clause       https://pywebview.flowrl.com
+  WebView2 SDK (trong pywebview) BSD-3-Clause       https://aka.ms/webview2
+  pythonnet                      MIT                https://pythonnet.github.io
   python-docx                    MIT                https://github.com/python-openxml/python-docx
   lxml                           BSD-3-Clause       https://lxml.de
+  libxml2, libxslt (trong lxml)  MIT                https://gitlab.gnome.org/GNOME/libxml2
+  GNU libiconv (trong lxml)      LGPL-2.1-or-later  https://www.gnu.org/software/libiconv
   psutil                         BSD-3-Clause       https://github.com/giampaolo/psutil
   truststore                     MIT                https://github.com/sethmlarson/truststore
   React                          MIT                https://react.dev

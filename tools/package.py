@@ -31,6 +31,8 @@ def build_app() -> None:
     pyinstaller = (sys.executable, "-m", "PyInstaller", "--noconfirm")
     folders = ("--distpath", ROOT / "dist", "--workpath", ROOT / "build")
     _run(*pyinstaller, *folders, PACKAGING / "bocbang.spec")
+    for name in ("LICENSE", "NOTICE"):  # Next to the .exe, where people can find them.
+        shutil.copy(ROOT / name, ROOT / "dist" / "BocBang" / f"{name}.txt")
 
 
 def build_installer() -> Path:

@@ -1,6 +1,10 @@
 version = 1
 revision = 5
 requires-python = "==3.12.*"
+resolution-markers = [
+    "sys_platform == 'win32'",
+    "sys_platform != 'win32'",
+]
 
 [manifest]
 members = [
@@ -99,6 +103,9 @@ wheels = [
 name = "av"
 version = "19.1.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "sys_platform != 'win32'",
+]
 sdist = { url = "https://files.pythonhosted.org/packages/63/8f/2fde0455ca6da60fbb9a6f0e0d6b90f969ebd017207ffe83f4b5991513aa/av-19.1.0.tar.gz", hash = "sha256:ad3b5d28670c1fe1ea8d4754f723ed9a05748fc882ff1af41455c9c76e6262b8", size = 4253410, upload-time = "2026-12-12T07:07:55.14Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/da/04/63c5a86045eab856c882a8875e7c195343049887de6e85c4cc7d91043bac/av-19.1.0-cp312-abi3-macosx_11_0_x86_64.whl", hash = "sha256:e4fb20a760c25339253716d4b5e726bbd5a6d0738116a97cc944378f42086940", size = 23361562, upload-time = "2026-12-12T07:07:04.527Z" },
@@ -108,8 +115,17 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ce/6a/2219c7344da220bedaeaaa61056b736a73759c82875ffc05297fa8dc6581/av-19.1.0-cp312-abi3-manylinux_2_31_armv7l.whl", hash = "sha256:dbd2f029659b1fa64ca56f4b6202829d344e9fd30714c6f1006013ae45f46685", size = 20897453, upload-time = "2026-12-12T07:07:15.369Z" },
     { url = "https://files.pythonhosted.org/packages/bf/e3/4924d0e4257d0f3272702f585dc8441f5b571cc4565b50a29dc5818cc6db/av-19.1.0-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:488f6867ac51c1adc273fa239879156976a04d708591bb34efae399247685d8f", size = 29238433, upload-time = "2026-12-12T07:07:18.112Z" },
     { url = "https://files.pythonhosted.org/packages/43/24/60cc1bed9a9feae1a4f27bb3465f25fef6f2fc0b0f69fde883febb692b9c/av-19.1.0-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:d3015d48cbd51c52c5b861a8c58209e854a3dd8f619e9635cc7fc61916b63c04", size = 30761739, upload-time = "2026-12-12T07:07:21.31Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/d0/e684dc38aa450adc3734d3fd757d331728a90cb3e14812199ab874b7ed5d/av-19.1.0-cp312-abi3-win_amd64.whl", hash = "sha256:08f65c244f6101d295d0562d7fccec842322c6835559054408d5a07a47b85bd7", size = 30079904, upload-time = "2026-12-12T07:07:24.154Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/0d/f4a415192aa27192659a546a09b756fd6e2bcc2c6231e416441aafadee95/av-19.1.0-cp312-abi3-win_arm64.whl", hash = "sha256:021cf07707dc46d9ca5ad5827b9aaecb790e7ed700ac7d93e5bf29940569605c", size = 22597651, upload-time = "2026-12-12T07:07:27.164Z" },
+]
+
+[[package]]
+name = "av"
+version = "19.1.0+bocbang.1"
+source = { url = "https://github.com/HZhalex/bocbang/releases/download/pyav-19.1.0-bocbang.1/av-19.1.0%2Bbocbang.1-cp312-abi3-win_amd64.whl" }
+resolution-markers = [
+    "sys_platform == 'win32'",
+]
+wheels = [
+    { url = "https://github.com/HZhalex/bocbang/releases/download/pyav-19.1.0-bocbang.1/av-19.1.0%2Bbocbang.1-cp312-abi3-win_amd64.whl", hash = "sha256:69a11858ff91cbbd3fd4a0042ef8be29f630149b0c1d94909ea41af35bd0c1ed" },
 ]
 
 [[package]]
@@ -148,7 +164,8 @@ name = "bocbang-adapters"
 version = "0"
 source = { editable = "packages/adapters" }
 dependencies = [
-    { name = "av" },
+    { name = "av", version = "19.1.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'win32'" },
+    { name = "av", version = "19.1.0+bocbang.1", source = { url = "https://github.com/HZhalex/bocbang/releases/download/pyav-19.1.0-bocbang.1/av-19.1.0%2Bbocbang.1-cp312-abi3-win_amd64.whl" }, marker = "sys_platform == 'win32'" },
     { name = "bocbang-core" },
     { name = "numpy" },
     { name = "psutil" },
@@ -159,7 +176,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "av", specifier = ">=19.1" },
+    { name = "av", marker = "sys_platform != 'win32'", specifier = ">=19.1" },
+    { name = "av", marker = "sys_platform == 'win32'", url = "https://github.com/HZhalex/bocbang/releases/download/pyav-19.1.0-bocbang.1/av-19.1.0%2Bbocbang.1-cp312-abi3-win_amd64.whl" },
     { name = "bocbang-core", editable = "packages/core" },
     { name = "numpy", specifier = ">=2" },
     { name = "psutil", specifier = ">=7" },

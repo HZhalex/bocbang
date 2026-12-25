@@ -1,8 +1,10 @@
 # PyInstaller recipe. tools/package.py builds the web pages first, then runs this.
+import sys
 import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all
+from av._core import library_meta
+from PyInstaller.utils.hooks import collect_all, copy_metadata
 from PyInstaller.utils.win32.versioninfo import (
     FixedFileInfo,
     StringFileInfo,
@@ -14,10 +16,29 @@ from PyInstaller.utils.win32.versioninfo import (
 )
 
 ROOT = Path(SPECPATH).parents[2]
+LICENSES = ROOT / "third_party/licenses"
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
-datas = [(str(ROOT / "apps/web/dist"), "web"), (str(ROOT / "LICENSE"), "."), (str(ROOT / "NOTICE"), ".")]
+# The PyAV on PyPI has GPL parts, which would put the whole installer under the GPL: docs/adr/0007.
+if {part["license"] for part in library_meta.values()} != {"LGPL version 2.1 or later"}:
+    raise SystemExit("PyAV carries an FFmpeg that is not under LGPL 2.1. Run: uv sync")
+
+datas = [
+    (str(ROOT / "apps/web/dist"), "web"),
+    (str(LICENSES / "*.txt"), "licenses"),
+    (str(Path(sys.base_prefix) / "LICENSE.txt"), "licenses/python"),
+]
 binaries, hiddenimports = [], []
+
+# Every library brings its license text along with its metadata, or has it in third_party/licenses.
+for folder, name in copy_metadata("bocbang-desktop", recursive=True):
+    library = name.split("-")[0]
+    if library.startswith("bocbang"):
+        continue
+    if not any(Path(folder).rglob("*LICENSE*")) and not (LICENSES / f"{library}.txt").is_file():
+        raise SystemExit(f"{library} has no license text. Add {LICENSES / library}.txt")
+    datas.append((folder, name))
+
 # transcribe-cpp finds its libraries at run time, so PyInstaller cannot see them by itself.
 for package in ("transcribe_cpp", "transcribe_cpp_native"):
     more_datas, more_binaries, more_imports = collect_all(package)

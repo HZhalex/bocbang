@@ -14,7 +14,7 @@ Chuyển nhiều file ghi âm tiếng Anh thành văn bản trong một lượt,
 
 Cần Windows 10 (từ bản 1809) hoặc Windows 11, loại 64-bit, trống khoảng 2 GB ổ đĩa.
 
-1. Vào trang [Releases](https://github.com/HZhalex/bocbang/releases/latest), tải file `BocBang-Setup-….exe` (49 MB) rồi mở nó.
+1. Vào trang [Releases](https://github.com/HZhalex/bocbang/releases/latest), tải file `BocBang-Setup-….exe` (khoảng 31 MB) rồi mở nó.
 2. Windows có thể hiện **"Windows protected your PC"** vì bản cài chưa có chữ ký số. Bấm **More info**, rồi **Run anyway**.
 3. Bấm **Cài đặt**, đợi xong thì bấm **Xong**.
 4. Lần mở đầu, ứng dụng tự tải bộ nhận giọng nói (1,4 GB). Chỉ tải một lần, sau đó dùng không cần mạng. Bạn kéo file vào ngay trong lúc chờ cũng được.
@@ -23,15 +23,15 @@ Nếu Windows chặn hẳn và không có nút **Run anyway**, máy đó đang b
 
 ## Nhanh và chính xác tới đâu
 
-Đo trên laptop Intel Core Ultra 5 125H, RAM 16 GB, chỉ dùng CPU:
+Chỉ dùng CPU, đo trên laptop Intel Core Ultra 5 125H (14 nhân) trừ khi ghi khác:
 
 | Đo gì | Kết quả |
 | --- | --- |
-| Thời gian cho một giờ audio | khoảng 10 phút |
+| Thời gian cho một giờ audio | khoảng 10 phút; máy ảo 4 luồng của GitHub: khoảng 25 phút |
 | Từ sai | 3,0% với bản ghi 17 phút giọng đọc rõ (LibriSpeech) |
 | RAM lúc đang bóc | khoảng 1,8 GB |
 
-Máy yếu hơn sẽ chậm hơn. Ghi âm ồn, nhiều người nói chen nhau hoặc giọng nặng sẽ sai nhiều hơn.
+Ghi âm ồn, nhiều người nói chen nhau hoặc giọng nặng sẽ sai nhiều hơn.
 
 **Chưa làm được:** chỉ nhận tiếng Anh, không ghi ai đang nói, và chỉ chạy trên Windows.
 
@@ -71,6 +71,7 @@ flowchart TB
 | [packages/](packages) | Lõi nghiệp vụ và các phần nối ra bên ngoài |
 | [docs/](docs) | Vì sao chọn công nghệ này, model này, thiết kế này |
 | [tools/](tools) | Lệnh kiểm tra và đóng gói |
+| [third_party/](third_party) | Thư viện đọc audio tự dựng, và những giấy phép phải mang theo |
 | [.github/workflows/](.github/workflows) | Kiểm tra và phát hành tự động |
 | [.claude/](.claude) | Skill thiết kế đã dùng khi làm giao diện |
 
@@ -134,4 +135,4 @@ git push origin v0.2.0
 
 ## Giấy phép
 
-[Apache 2.0](LICENSE). Phần mềm và model đi kèm giữ giấy phép riêng, liệt kê trong [NOTICE](NOTICE).
+[Apache 2.0](LICENSE). Bản cài dùng các thư viện của [FFmpeg](https://ffmpeg.org) theo giấy phép LGPL-2.1, kèm [mã nguồn và cách dựng](third_party/pyav). Các phần mềm khác và model giữ giấy phép riêng, liệt kê trong [NOTICE](NOTICE).
