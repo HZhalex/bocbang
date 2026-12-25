@@ -12,9 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-2025
-    timeout-minutes: 60
-    env:
-      APP_FOLDER: ${{ github.workspace }}\..\Nguyễn Văn Ánh\BocBang
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,29 +36,6 @@ jobs:
       - run: uv run python tools/check.py
       - run: uv run python tools/package.py --installer
 
-      # From here on this is a machine that never had the app, made to look like a new one:
-      # few root certificates, and a user whose name has accents.
-      - name: Forget root certificates, and let Windows fetch them on demand again
-        run: |
-          # GitHub installs all of them in advance and turns the fetching off.
-          Remove-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\SystemCertificates\AuthRoot DisableRootAutoUpdate
-          Get-ChildItem Cert:\LocalMachine\AuthRoot, Cert:\LocalMachine\Root |
-            Where-Object Subject -notmatch 'Microsoft' | Remove-Item
-      - name: Install, then install over it as an update does
-        run: |
-          $setup = Get-Item dist/BocBang-Setup-*.exe
-          $options = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log `"/DIR=$env:APP_FOLDER`""
-          foreach ($round in 1, 2) {
-            $run = Start-Process $setup $options -Wait -PassThru
-            if ($run.ExitCode -ne 0) { Get-Content install.log; throw "setup ended with $($run.ExitCode)" }
-          }
-      - name: Use the installed app, model download included
-        run: uv run python tools/check_package.py "$env:APP_FOLDER\BocBang.exe"
-      - name: Remove
-        run: |
-          Start-Process "$env:APP_FOLDER\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
-          if (Test-Path "$env:APP_FOLDER\BocBang.exe") { throw 'the app is still there' }
-
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
@@ -68,8 +43,63 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  publish:
+  # On machines that never had the app, made to look like new ones:
+  # few root certificates, and a user whose name has accents.
+  try:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # Server 2022 is from the days of Windows 10, Server 2025 from those of Windows 11.
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      APP_FOLDER: ${{ github.workspace }}\..\Nguyễn Văn Ánh\BocBang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+
+      - name: Forget root certificates, and let Windows fetch them on demand again
+        run: |
+          # GitHub installs all of them in advance and turns the fetching off.
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\SystemCertificates\AuthRoot'
+          Remove-ItemProperty $policy DisableRootAutoUpdate -ErrorAction Ignore
+          Get-ChildItem Cert:\LocalMachine\AuthRoot, Cert:\LocalMachine\Root |
+            Where-Object Subject -notmatch 'Microsoft' | Remove-Item
+      - name: Install it, and install over it as an update does, but not while it is open
+        run: |
+          function Invoke-Quietly($program, $options) {
+            $options = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=setup.log $options"
+            (Start-Process $program $options -Wait -PassThru).ExitCode -eq 0
+          }
+          function Install { Invoke-Quietly (Get-Item BocBang-Setup-*.exe) "`"/DIR=$env:APP_FOLDER`"" }
+          function Uninstall { Invoke-Quietly "$env:APP_FOLDER\unins000.exe" }
+
+          if (-not (Install)) { Get-Content setup.log; throw 'not installed' }
+          $app = Start-Process "$env:APP_FOLDER\BocBang.exe" -PassThru
+          for ($wait = 0; $app.MainWindowHandle -eq 0; $wait++) {
+            if ($wait -eq 60) { throw 'no window after a minute' }
+            Start-Sleep 1
+            $app.Refresh()
+          }
+          if (Install) { throw 'replaced while open' }
+          if (Uninstall) { throw 'removed while open' }
+          if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(20000)) { throw 'not closed' }
+          if (-not (Install)) { Get-Content setup.log; throw 'not updated' }
+      - name: Use the installed app, model download included
+        run: python tools/check_package.py "$env:APP_FOLDER\BocBang.exe"
+      - name: Remove it
+        run: |
+          Start-Process "$env:APP_FOLDER\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          if (Test-Path $env:APP_FOLDER) { Get-ChildItem $env:APP_FOLDER -Recurse; throw 'files stayed behind' }
+
+  publish:
+    needs: try
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -89,7 +119,7 @@ jobs:
 
             Windows có thể hiện "Windows protected your PC" vì bản cài chưa có chữ ký số. Bấm **More info**, rồi **Run anyway**. Lần mở đầu, ứng dụng tải thêm bộ nhận giọng nói (1,4 GB), chỉ một lần.
 
-            Hướng dẫn đầy đủ nằm ở [trang chính](https://github.com/HZhalex/bocbang#readme).
+            Hướng dẫn đầy đủ nằm ở [trang chính](https://github.com/HZhalex/bocbang#readme). Phần mềm đi kèm và giấy phép, trong đó có các thư viện của FFmpeg theo LGPL-2.1, liệt kê trong [NOTICE](https://github.com/HZhalex/bocbang/blob/${{ github.ref_name }}/NOTICE).
         run: >
           gh release create "$GITHUB_REF_NAME" BocBang-Setup-*.exe --verify-tag
           --title "Bóc Băng ${GITHUB_REF_NAME#v}" --notes "$NOTES" --generate-notes
