@@ -1,0 +1,28 @@
+Bóc Băng
+Copyright 2026 HZhalex
+
+Bản cài đặt của Bóc Băng chứa các phần mềm sau, mỗi phần giữ giấy phép riêng:
+
+  transcribe.cpp, ggml, miniz    MIT                https://github.com/handy-computer/transcribe.cpp
+  PyAV                           BSD-3-Clause       https://github.com/PyAV-Org/PyAV
+  FFmpeg (các file DLL riêng)    LGPL-3.0-or-later  https://ffmpeg.org, mã nguồn build: https://github.com/PyAV-Org/pyav-ffmpeg
+  Python                         PSF-2.0            https://www.python.org
+  NumPy                          BSD-3-Clause       https://numpy.org
+  FastAPI, Pydantic              MIT                https://fastapi.tiangolo.com
+  Starlette, Uvicorn             BSD-3-Clause       https://www.starlette.io
+  pywebview                      BSD-3-Clause       https://pywebview.flowrl.com
+  python-docx                    MIT                https://github.com/python-openxml/python-docx
+  lxml                           BSD-3-Clause       https://lxml.de
+  psutil                         BSD-3-Clause       https://github.com/giampaolo/psutil
+  truststore                     MIT                https://github.com/sethmlarson/truststore
+  React                          MIT                https://react.dev
+  Bricolage Grotesque, Literata  OFL-1.1            https://fontsource.org
+  PyInstaller (phần khởi động)   GPL-2.0 kèm ngoại lệ cho phép phân phối  https://pyinstaller.org
+
+Model nhận giọng nói không nằm trong bản cài đặt. Ứng dụng tải nó ở lần mở đầu:
+
+  Cohere Transcribe 2.0          Apache-2.0         https://huggingface.co/CohereLabs/cohere-transcribe-2.0
+  Bản nén GGUF                   Apache-2.0         https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf
+
+Đoạn ghi âm dùng để test (packages/adapters/tests/fixtures/librispeech.flac) trích từ LibriSpeech,
+giấy phép CC BY 4.0: https://www.openslr.org/12

@@ -1,0 +1,28 @@
+# Bí mật: không bao giờ commit token
+.env
+*.token
+huggingface.txt
+kaggle.txt
+
+# Model và dữ liệu chạy thử
+*.gguf
+*.part
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Web
+node_modules/
+apps/web/dist/
+apps/web/test-results/
+
+# Đóng gói
+/build/
+/dist/
