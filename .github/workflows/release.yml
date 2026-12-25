@@ -1,0 +1,81 @@
+name: release
+
+# A tag such as v0.1.0 publishes. Starting it by hand only builds and tries the installer.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      APP_FOLDER: ${{ github.workspace }}\..\Nguyễn Văn Ánh\BocBang
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The tag must match the version in pyproject.toml
+        if: github.ref_type == 'tag'
+        run: |
+          $version = "v$(uv version --short)"
+          if ($version -ne $env:GITHUB_REF_NAME) { throw "pyproject.toml says $version" }
+
+      - run: uv sync --locked
+      - run: npm ci
+        working-directory: apps/web
+      - run: uv run python tools/check.py
+      - run: uv run python tools/package.py --installer
+
+      # From here on this is a machine that never had the app, made to look like a new one:
+      # few root certificates, and a user whose name has accents.
+      - name: Forget root certificates that Windows fetches on demand
+        run: Get-ChildItem Cert:\LocalMachine\AuthRoot | Remove-Item
+      - name: Install
+        run: |
+          $setup = Get-Item dist/BocBang-Setup-*.exe
+          $options = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log `"/DIR=$env:APP_FOLDER`""
+          $run = Start-Process $setup $options -Wait -PassThru
+          if ($run.ExitCode -ne 0) { Get-Content install.log; throw "setup ended with $($run.ExitCode)" }
+      - name: Use the installed app, model download included
+        run: uv run python tools/check_package.py "$env:APP_FOLDER\BocBang.exe"
+      - name: Remove
+        run: |
+          Start-Process "$env:APP_FOLDER\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          if (Test-Path "$env:APP_FOLDER\BocBang.exe") { throw 'the app is still there' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: dist/BocBang-Setup-*.exe
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only this job may write, and it runs none of the project's code.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Bóc Băng ${GITHUB_REF_NAME#v}" --generate-notes BocBang-Setup-*.exe
