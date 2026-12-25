@@ -31,7 +31,7 @@ Chỉ dùng CPU, đo trên laptop Intel Core Ultra 5 125H (14 nhân) trừ khi g
 | Từ sai | 3,0% với bản ghi 17 phút giọng đọc rõ (LibriSpeech) |
 | RAM lúc đang bóc | khoảng 1,8 GB |
 
-Ghi âm ồn, nhiều người nói chen nhau hoặc giọng nặng sẽ sai nhiều hơn.
+Ghi âm ồn, nhiều người nói chen nhau hoặc giọng nặng sẽ sai nhiều hơn. Máy dùng chip không có tập lệnh AVX, thường là Pentium và Celeron đời cũ, vẫn bóc đúng nhưng có thể [lâu hơn cả thời lượng file](docs/adr/0003-chi-chay-cpu.md).
 
 **Chưa làm được:** chỉ nhận tiếng Anh, không ghi ai đang nói, và chỉ chạy trên Windows.
 

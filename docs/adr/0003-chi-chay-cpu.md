@@ -19,6 +19,18 @@ Chạy model bằng [transcribe.cpp](https://github.com/handy-computer/transcrib
 
 Thư viện có kèm phần chạy bằng card đồ hoạ (Vulkan). Bản cài bỏ file đó: nó nặng 43 MB và không bao giờ được dùng tới.
 
+## Máy đời cũ thì sao
+
+Đo trên cùng một laptop với 64 giây audio, ép thư viện dùng bản dành cho CPU cũ hơn:
+
+| CPU có tập lệnh | Nhanh hơn thời gian thực |
+| --- | --- |
+| AVX2 (Intel Core từ 2013) | 6 lần |
+| AVX (Intel Core từ 2011) | 4,5 lần |
+| không có cả hai | 0,6 lần, tức lâu hơn cả thời lượng file |
+
+Độ chính xác như nhau. Máy thật đời đó ít nhân hơn nên còn chậm hơn nữa. Chip không có AVX ngày nay chủ yếu là Pentium và Celeron: [dòng này chỉ có AVX2 từ cuối 2020](https://www.tomshardware.com/news/intels-latest-celeron-and-pentium-cpus-finally-get-avx2-avx-512-support), và sau đó vẫn còn mẫu không có.
+
 ## Đã cân nhắc
 
 - **PyTorch / Transformers**: mã gốc của model, nhưng kéo theo cả một nền tảng huấn luyện mà ứng dụng chỉ dùng một góc.
