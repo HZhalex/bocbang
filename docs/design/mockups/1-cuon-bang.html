@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng 1: Cuộn băng</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --case: #d5dee3;      /* vỏ nhựa cassette */
+    --backing: #f6f8f8;   /* lớp giấy lót dưới băng */
+    --tape: #4b2d24;      /* oxit sắt trên mặt băng */
+    --tape-lit: #6d4638;
+    --label: #ffc533;     /* nhãn dán vàng */
+    --ink: #17324d;       /* mực bút ghi nhãn */
+    --fault: #b3261e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--case); color: var(--ink); font: 400 15px/1.5 "Be Vietnam Pro", sans-serif; height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; }
+  header { display: flex; align-items: end; gap: 24px; padding: 26px 32px 22px; }
+  h1 { font: 700 46px/1 Phudu, sans-serif; }
+  header p { margin-right: auto; padding-bottom: 3px; max-width: 46ch; }
+  button { font: 600 15px/1 "Be Vietnam Pro", sans-serif; color: var(--ink); background: none; border: 0; padding: 12px 4px; text-decoration: underline; text-underline-offset: 4px; }
+  .add { background: var(--label); padding: 15px 22px; border-radius: 4px; text-decoration: none; }
+  .save { background: var(--ink); color: #fff; padding: 15px 22px; border-radius: 4px; text-decoration: none; }
+  main { padding-left: 32px; display: flex; flex-direction: column; gap: 10px; }
+  .reel { display: grid; grid-template-columns: 292px 1fr; height: 66px; }
+  .sticker { background: #fff; border-left: 10px solid var(--label); border-radius: 5px 0 0 5px; padding: 11px 14px; min-width: 0; }
+  .sticker b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticker span { font-size: 13.5px; color: #4a6076; }
+  .strip { position: relative; background: var(--backing); overflow: hidden; display: flex; align-items: center; }
+  .strip p { padding: 0 18px; white-space: nowrap; overflow: hidden; }
+  .strip .acts { margin-left: auto; padding: 0 28px 0 18px; display: flex; gap: 18px; background: var(--backing); }
+  .tape { position: absolute; inset: 0 0 0 var(--at, 0%); background: linear-gradient(180deg, var(--tape-lit) 0 5%, var(--tape) 16% 84%, #38211a 100%); color: #f0dfd6; display: flex; align-items: center; padding: 0 24px; }
+  .peel .tape::before { content: ""; position: absolute; left: -26px; top: 0; width: 52px; height: 100%; background: linear-gradient(90deg, #cbb3a6 0, #a37d6c 34%, #6d4638 62%, var(--tape) 100%); border-radius: 26px 0 0 26px / 33px 0 0 33px; box-shadow: -9px 0 14px -4px rgba(40, 20, 12, .45); }
+  .peel .tape { padding-left: 46px; font-weight: 500; }
+  .open { height: 262px; }
+  .open .sticker { border-radius: 5px 0 0 5px; }
+  .open .strip { display: block; padding: 14px 28px 0 18px; }
+  .open .strip p { white-space: normal; padding: 0; max-width: 72ch; font-size: 16px; line-height: 1.65; margin-top: 8px; }
+  .open .acts { padding: 0; justify-content: flex-start; }
+  .bad .sticker { border-left-color: var(--fault); }
+  .bad .strip { background: transparent; }
+  .bad .tape { right: auto; width: 74px; clip-path: polygon(0 0, 82% 0, 100% 22%, 78% 45%, 96% 70%, 74% 100%, 0 100%); }
+  .bad p { padding-left: 96px; color: var(--fault); font-weight: 500; }
+  footer { padding: 16px 32px 20px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bóc Băng</h1>
+  <p>Kéo thả bao nhiêu file tiếng Anh cũng được, vào bất cứ đâu trong cửa sổ này.</p>
+  <button class="add">Thêm file audio</button>
+  <button class="save">Tải về tất cả</button>
+</header>
+<main>
+  <section class="reel open">
+    <div class="sticker"><b>Lecture 04 Supply and demand.mp3</b><span>48 phút, xong lúc 14:20</span></div>
+    <div class="strip">
+      <div class="acts"><button>Chép văn bản</button><button>Tải về</button><button>Thu gọn</button></div>
+      <p>Good morning, everyone. Last week we looked at how a single buyer decides what a thing is worth. Today we put a few thousand of those buyers in one market and watch what happens to the price.</p>
+      <p>Start with coffee. When the harvest is poor, there is less of it to go around, and the people who want it most are willing to pay more. Nobody has to announce a new price. It moves because of thousands of small decisions.</p>
+    </div>
+  </section>
+  <section class="reel">
+    <div class="sticker"><b>voice memo 27.m4a</b><span>3 phút, xong lúc 14:21</span></div>
+    <div class="strip"><p>Hi, it's me. I just got out of the meeting and wanted to record this before I forget.</p><div class="acts"><button>Xem</button><button>Tải về</button></div></div>
+  </section>
+  <section class="reel peel">
+    <div class="sticker"><b>interview_sarah_18-12.m4a</b><span>1 giờ 12 phút, còn khoảng 5 phút</span></div>
+    <div class="strip" style="--at:46%"><p>So when I joined the team there were only four of us, and none of us</p><div class="tape">Đang bóc, được 46%</div></div>
+  </section>
+  <section class="reel">
+    <div class="sticker"><b>IELTS Listening Test 3.mp3</b><span>31 phút</span></div>
+    <div class="strip"><div class="tape">Đang chờ, tới lượt kế tiếp</div></div>
+  </section>
+  <section class="reel bad">
+    <div class="sticker"><b>recording(2).amr</b><span>Không đọc được</span></div>
+    <div class="strip"><div class="tape"></div><p>File bị hỏng hoặc chưa tải xong. Hãy tải lại file rồi thêm lần nữa.</p><div class="acts" style="background:none"><button>Thử lại</button><button>Bỏ file</button></div></div>
+  </section>
+</main>
+<footer><span>Xong 2, đang bóc 1, đang chờ 1, lỗi 1</span><span>Còn khoảng 9 phút nữa là xong hết</span></footer>
+</body>
+</html>

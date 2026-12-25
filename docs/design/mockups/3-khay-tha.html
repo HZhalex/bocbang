@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng 3: Khay thả</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --tray: #2438c9;      /* khay xanh lam đậm */
+    --tray-lit: #dfe4ff;
+    --floor: #ffffff;
+    --row: #eef1f7;
+    --done: #0b7a4b;
+    --ink: #1a2140;
+    --fault: #b4231f;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--floor); color: var(--ink); font: 400 17px/1.45 Lexend, sans-serif; height: 100vh; overflow: hidden; display: grid; grid-template-columns: 38% 1fr; }
+  button { font: 600 17px/1 Lexend, sans-serif; border: 0; background: none; color: inherit; }
+  .tray { background: var(--tray); color: #fff; padding: 34px 36px; display: flex; flex-direction: column; }
+  .tray h1 { font: 600 22px/1 Lexend, sans-serif; }
+  .tray h2 { font: 700 52px/1.12 Lexend, sans-serif; letter-spacing: -.02em; margin-top: auto; }
+  .tray p { margin: 18px 0 28px; color: var(--tray-lit); max-width: 30ch; }
+  .tray button { background: #fff; color: var(--tray); padding: 22px; border-radius: 14px; font-size: 20px; }
+  .work { padding: 34px 40px; display: grid; grid-template-rows: auto 1fr auto; gap: 22px; min-width: 0; }
+  .work header { display: flex; align-items: baseline; justify-content: space-between; }
+  .work header h2 { font: 600 26px/1.2 Lexend, sans-serif; }
+  ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 20px; padding: 16px 0; }
+  li b { font-weight: 500; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li span { grid-column: 1; font-size: 16px; color: #505a7d; }
+  li button { grid-row: 1 / span 2; grid-column: 2; background: var(--row); padding: 17px 22px; border-radius: 12px; }
+  .ok span { color: var(--done); font-weight: 500; }
+  .now { background: var(--row); margin: 4px -22px; padding: 20px 22px; border-radius: 16px; }
+  .now .pct { grid-row: 1 / span 2; grid-column: 2; font: 700 40px/1 Lexend, sans-serif; color: var(--tray); }
+  .now .bar { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: #cfd6ee; margin-top: 10px; }
+  .now .bar i { display: block; width: 46%; height: 100%; border-radius: 7px; background: var(--tray); }
+  .bad span { color: var(--fault); }
+  .all { background: var(--done); color: #fff; padding: 24px; border-radius: 14px; font-size: 20px; }
+</style>
+</head>
+<body>
+<section class="tray">
+  <h1>Bóc Băng</h1>
+  <h2>Thả các file audio vào đây</h2>
+  <p>Bao nhiêu file cũng được. Máy sẽ tự làm lần lượt từng file.</p>
+  <button>Chọn file trong máy</button>
+</section>
+<section class="work">
+  <header><h2>Còn khoảng 9 phút</h2><span>Xong 2 trong 5 file</span></header>
+  <ol>
+    <li class="ok"><b>Lecture 04 Supply and demand.mp3</b><span>Đã xong</span><button>Mở văn bản</button></li>
+    <li class="ok"><b>voice memo 27.m4a</b><span>Đã xong</span><button>Mở văn bản</button></li>
+    <li class="now"><b>interview_sarah_18-12.m4a</b><span>Đang bóc, còn khoảng 5 phút</span><em class="pct" style="font-style:normal">46%</em><div class="bar"><i></i></div></li>
+    <li><b>IELTS Listening Test 3.mp3</b><span>Đang chờ, tới lượt kế tiếp</span><button>Bỏ file</button></li>
+    <li class="bad"><b>recording(2).amr</b><span>File hỏng. Hãy tải lại rồi thêm lần nữa.</span><button>Thử lại</button></li>
+  </ol>
+  <button class="all">Tải về 2 văn bản đã xong</button>
+</section>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng 2: Bàn đọc</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+  :root {
+    --desk: #0e4a4c;      /* mặt bàn: xanh cổ vịt đậm */
+    --desk-lit: #17605f;
+    --page: #fbfdfc;
+    --margin: #e3eeeb;    /* lề trang */
+    --marker: #ffe45c;    /* bút dạ quang */
+    --ink: #132a2b;
+    --fault: #ffb4a3;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--desk); color: #e6f1ee; font: 400 15px/1.45 "Bricolage Grotesque", sans-serif; height: 100vh; overflow: hidden; display: grid; grid-template-columns: 372px 1fr; }
+  button { font: 600 15px/1 "Bricolage Grotesque", sans-serif; border: 0; background: none; color: inherit; }
+  aside { padding: 28px 0 22px 28px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 20px; }
+  h1 { font: 700 32px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.01em; }
+  .drop { margin-right: 24px; border: 2px dashed #5f9793; border-radius: 10px; padding: 20px; text-align: left; color: #fff; line-height: 1.4; }
+  .drop strong { display: block; font-size: 18px; font-weight: 600; }
+  .drop span { font-weight: 400; color: #b9d5d0; }
+  ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  li { padding: 12px 18px 13px 14px; border-radius: 10px 0 0 10px; }
+  li b { display: block; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li small { font-size: 14px; color: #b9d5d0; }
+  li.on { background: var(--page); color: var(--ink); }
+  li.on small { color: #46605f; }
+  .bar { height: 7px; margin: 8px 0 4px; background: #2c7370; border-radius: 4px; }
+  .bar i { display: block; width: 46%; height: 100%; background: var(--marker); border-radius: 4px; }
+  li.bad small { color: var(--fault); }
+  .sum { color: #b9d5d0; padding-right: 24px; }
+  article { background: var(--page); color: var(--ink); display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 26px 40px 20px; }
+  .top h2 { font: 600 24px/1.25 "Bricolage Grotesque", sans-serif; flex: 1; }
+  .top button { padding: 13px 18px; border-radius: 8px; background: var(--margin); }
+  .top .go { background: var(--ink); color: #fff; }
+  .text { display: grid; grid-template-columns: 92px minmax(0, 64ch); align-content: start; overflow: hidden; }
+  .text time { text-align: right; padding: 4px 18px 0 0; color: #5d7776; font-size: 14px; }
+  .text p { font: 400 18px/1.7 Literata, serif; padding-bottom: 18px; }
+  mark { background: linear-gradient(transparent 12%, var(--marker) 12% 88%, transparent 88%); color: inherit; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Bóc Băng</h1>
+  <button class="drop"><strong>Thả các file audio vào đây</strong><span>hoặc bấm để chọn nhiều file cùng lúc</span></button>
+  <ul>
+    <li class="on"><b>Lecture 04 Supply and demand.mp3</b><small>Đã xong, 48 phút</small></li>
+    <li><b>voice memo 27.m4a</b><small>Đã xong, 3 phút</small></li>
+    <li><b>interview_sarah_18-12.m4a</b><div class="bar"><i></i></div><small>Đang bóc 46%, còn khoảng 5 phút</small></li>
+    <li><b>IELTS Listening Test 3.mp3</b><small>Đang chờ, tới lượt kế tiếp</small></li>
+    <li class="bad"><b>recording(2).amr</b><small>File hỏng. Hãy tải lại rồi thêm lần nữa.</small></li>
+  </ul>
+  <p class="sum">Còn khoảng 9 phút nữa là xong hết</p>
+</aside>
+<article>
+  <div class="top"><h2>Lecture 04 Supply and demand</h2><button>Chép văn bản</button><button>Tải file này</button><button class="go">Tải tất cả</button></div>
+  <div class="text">
+    <time>0:00</time><p>Good morning, everyone. Last week we looked at how a single buyer decides what a thing is worth. Today we put a few thousand of those buyers in one market and watch what happens to the price.</p>
+    <time>0:41</time><p>Start with coffee. When the harvest is poor, there is less of it to go around, and the people who want it most are willing to pay more. <mark>Nobody has to announce a new price.</mark> It moves because of thousands of small decisions.</p>
+    <time>1:26</time><p>Now turn that around. Suppose the harvest is excellent and the warehouses are full. Sellers would rather take a lower price than watch the beans go stale, so the price comes down until the extra coffee finds a home.</p>
+    <time>2:09</time><p>The point where those two pressures balance is what we call equilibrium. It is less a fixed place than a direction the market keeps leaning toward.</p>
+    <time>2:47</time><p>Write that down, because we will come back to it when we talk about rent, and it will not look nearly as tidy.</p>
+  </div>
+</article>
+</body>
+</html>
