@@ -1,0 +1,458 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 15px/1.45 var(--ui);
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marker);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.app {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: clamp(300px, 31vw, 400px) minmax(0, 1fr);
+}
+
+/* Mặt bàn: danh sách file */
+
+aside {
+  min-height: 0;
+  padding: 28px 0 22px 28px;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 20px;
+  color: var(--desk-text);
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.drop {
+  margin-right: 24px;
+  padding: 20px;
+  border: 2px dashed var(--desk-line);
+  border-radius: var(--round);
+  text-align: left;
+  text-wrap: balance;
+}
+
+.drop:hover {
+  background: var(--desk-lit);
+  border-color: var(--desk-quiet);
+}
+
+.drop strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.drop span,
+.summary {
+  color: var(--desk-quiet);
+}
+
+.summary {
+  min-height: 1.45em;
+  padding-right: 24px;
+}
+
+.files {
+  list-style: none;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--desk-line) transparent;
+  scrollbar-width: thin;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  border-radius: var(--round) 0 0 var(--round);
+}
+
+.file:hover {
+  background: var(--desk-lit);
+}
+
+.file-main {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 4px 13px 14px;
+  text-align: left;
+  border-radius: inherit;
+}
+
+.file-main:focus-visible {
+  outline-offset: -3px;
+}
+
+.file b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file small {
+  font-size: 14px;
+  color: var(--desk-quiet);
+}
+
+.file.bad small {
+  color: var(--desk-fault);
+}
+
+.file.on {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.file.on small {
+  color: var(--ink-quiet);
+}
+
+.file.on.bad small {
+  color: var(--fault);
+}
+
+.file-remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  border-radius: var(--round-small);
+  color: var(--desk-quiet);
+}
+
+.file-remove:hover {
+  background: var(--desk);
+  color: #fff;
+}
+
+.file.on .file-remove {
+  color: var(--ink-quiet);
+}
+
+.file.on .file-remove:hover {
+  background: var(--margin);
+  color: var(--ink);
+}
+
+.file-ask {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 12px 13px 14px;
+}
+
+.file-ask div {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.file-ask button {
+  padding: 8px 14px;
+  border-radius: var(--round-small);
+  font-weight: 600;
+  background: var(--margin);
+  color: var(--ink);
+}
+
+.file-ask .danger {
+  background: var(--fault);
+  color: #fff;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin: 8px 0 4px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #2c7370;
+}
+
+progress::-webkit-progress-bar {
+  background: #2c7370;
+}
+
+progress::-webkit-progress-value {
+  background: var(--marker);
+  transition: width 0.6s ease-out;
+}
+
+/* Trang giấy: văn bản */
+
+main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+
+.reader-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 26px 40px 20px;
+}
+
+.reader-top h2 {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.reader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.button {
+  padding: 12px 17px;
+  border-radius: var(--round-small);
+  background: var(--margin);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--margin-deep);
+}
+
+.button.go {
+  background: var(--ink);
+  color: #fff;
+}
+
+.button.go:hover {
+  background: var(--desk);
+}
+
+.button.action {
+  /* Room for the longer of the two labels, so nothing jumps when it changes. */
+  display: grid;
+}
+
+.button.action > span {
+  grid-area: 1 / 1;
+}
+
+.button.action > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.save-failed {
+  padding: 0 40px 16px;
+  color: var(--fault);
+  font-weight: 600;
+}
+
+.format {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-quiet);
+}
+
+.format select {
+  padding: 10px 8px;
+  border: 1px solid #8aa5a2;
+  border-radius: var(--round-small);
+  background: var(--page);
+  color: var(--ink);
+}
+
+.reader-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 40px 40px 0;
+  scrollbar-color: #8aa5a2 transparent;
+  scrollbar-width: thin;
+}
+
+.reader-body:focus-visible {
+  outline-offset: -3px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 64ch);
+}
+
+.line time {
+  padding: 5px 18px 0 0;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #5d7776;
+}
+
+.line p {
+  padding-bottom: 18px;
+  font: 400 18px/1.7 var(--reading);
+}
+
+.note {
+  max-width: 60ch;
+  margin-left: 92px;
+}
+
+.note h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.note p {
+  margin: 8px 0 20px;
+}
+
+.note.quiet {
+  color: var(--ink-quiet);
+}
+
+/* Lần đầu mở, và khi chưa có file */
+
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 32px;
+  align-items: center;
+  padding: 22px 40px;
+  background: var(--margin);
+}
+
+.setup h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.setup-side span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.setup progress {
+  height: 10px;
+}
+
+.setup .button {
+  margin-top: 12px;
+}
+
+.welcome {
+  margin: auto 0;
+  padding: 40px 72px;
+}
+
+.welcome h2 {
+  margin-bottom: 24px;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* Xuống dòng theo ý câu, không để rơi lẻ một chữ. */
+.welcome h2 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.welcome p {
+  max-width: 54ch;
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.banner {
+  padding: 14px 40px;
+  background: var(--fault);
+  color: #fff;
+  font-weight: 600;
+}
+
+.drop-cover {
+  position: fixed;
+  inset: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--marker);
+  color: var(--ink);
+  font-size: 46px;
+  font-weight: 700;
+  /* Otherwise the cover itself would receive the drag events. */
+  pointer-events: none;
+}
+
+@media (max-width: 1040px) {
+  .format span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress::-webkit-progress-value {
+    transition: none;
+  }
+}

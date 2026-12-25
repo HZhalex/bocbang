@@ -1,0 +1,24 @@
+/* Hướng "Bàn đọc": mặt bàn xanh cổ vịt, trang giấy trắng, bút dạ quang. Xem docs/design. */
+:root {
+  --desk: #0e4a4c;
+  --desk-lit: #17605f;
+  --desk-line: #5f9793;
+  --desk-text: #e6f1ee;
+  --desk-quiet: #b9d5d0;
+  --desk-fault: #ffb4a3;
+
+  --page: #fbfdfc;
+  --margin: #e3eeeb;
+  --margin-deep: #cfe0db;
+  --ink: #132a2b;
+  --ink-quiet: #46605f;
+  --fault: #a3301c;
+
+  --marker: #ffe45c;
+
+  --ui: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
+  --reading: 'Literata Variable', Georgia, serif;
+
+  --round: 10px;
+  --round-small: 8px;
+}
