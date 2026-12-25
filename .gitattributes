@@ -2,5 +2,5 @@
 *.png binary
 *.ico binary
 *.flac binary
-*.ogg binary
-*.wma binary
+*.mp4 binary
+/packages/adapters/tests/fixtures/tone* binary

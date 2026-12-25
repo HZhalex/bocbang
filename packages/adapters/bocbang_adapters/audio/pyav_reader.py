@@ -1,5 +1,6 @@
 """Reads any common audio format through the FFmpeg libraries bundled with PyAV."""
 
+import itertools
 import logging
 from collections.abc import Iterator
 from pathlib import Path
@@ -72,15 +73,20 @@ def _frames(container: av.container.InputContainer) -> Iterator[av.AudioFrame]:
 
 
 def _blocks(container: av.container.InputContainer) -> Iterator[Samples]:
-    resampler = av.AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
-    for frame in _frames(container):
-        yield from _samples(resampler, frame)
-    yield from _samples(resampler, None)
+    # A file can change format halfway, like a podcast with an advertisement pasted in.
+    # One resampler takes one format only.
+    for _, frames in itertools.groupby(_frames(container), key=_format):
+        resampler = av.AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
+        try:
+            for frame in itertools.chain(frames, [None]):  # None lets out what it still holds.
+                for resampled in resampler.resample(frame):
+                    yield resampled.to_ndarray()[0].astype(np.float32, copy=False)
+        except av.error.FFmpegError as error:
+            logger.warning("skipped audio in an impossible format: %s", error)
 
 
-def _samples(resampler: av.AudioResampler, frame: av.AudioFrame | None) -> Iterator[Samples]:
-    for resampled in resampler.resample(frame):
-        yield resampled.to_ndarray()[0].astype(np.float32, copy=False)
+def _format(frame: av.AudioFrame) -> tuple[str, str, int]:
+    return frame.format.name, frame.layout.name, frame.sample_rate
 
 
 def _ms(sample: int) -> int:
