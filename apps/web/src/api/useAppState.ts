@@ -11,16 +11,19 @@ export function useAppState() {
   const [state, setState] = useState<AppState | null>(null)
   const [disconnected, setDisconnected] = useState(false)
   const misses = useRef(0)
-  const latest = useRef(0)
+  const asked = useRef(0)
+  const shown = useRef(0)
 
   const refresh = useCallback(async () => {
-    const request = ++latest.current
+    const request = ++asked.current
     try {
       const next = await api.state()
       misses.current = 0
       setDisconnected(false)
       // An older answer arriving late must not undo a newer one.
-      if (request === latest.current) setState(next)
+      if (request < shown.current) return
+      shown.current = request
+      setState(next)
     } catch {
       misses.current += 1
       if (misses.current >= MISSES_BEFORE_WARNING) setDisconnected(true)

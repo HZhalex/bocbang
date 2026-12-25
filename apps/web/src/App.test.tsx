@@ -24,6 +24,7 @@ class FakeServer {
   state: AppState = { model: READY, speed: 7.5, jobs: [] }
   requests: string[] = []
   down = false
+  stateTakesMs = 0
   uploadStatus = 201
   slowUpload = ''
   exportAnswer = () => Response.json(null)
@@ -37,7 +38,11 @@ class FakeServer {
       this.requests.push(`${method} ${decodeURIComponent(url)}`)
       if (!new Headers(init?.headers).has('X-BocBang')) return new Response(null, { status: 403 })
     }
-    if (url === '/api/state') return Response.json(this.state)
+    if (url === '/api/state') {
+      const answer = Response.json(this.state)
+      if (this.stateTakesMs) await new Promise((done) => setTimeout(done, this.stateTakesMs))
+      return answer
+    }
     if (url.endsWith('/text')) return Response.json(this.text)
     if (url.includes('/export?')) return this.exportAnswer()
     if (method === 'POST' && url.startsWith('/api/jobs?name=')) {
@@ -221,5 +226,27 @@ describe('problems', () => {
     server.down = false
     await act(() => vi.advanceTimersByTimeAsync(1_000))
     expect(screen.queryByText(/Phần xử lý đã ngừng/)).not.toBeInTheDocument()
+  })
+
+  it('keeps up when every answer takes longer than the time between questions', async () => {
+    vi.useFakeTimers()
+    server.stateTakesMs = 1_500
+    server.state.jobs = [job('a')]
+    render(<App />)
+    await act(() => vi.advanceTimersByTimeAsync(5_000))
+    expect(screen.getByText('a.mp3')).toBeInTheDocument()
+  })
+
+  it('ignores an old answer that arrives after a newer one', async () => {
+    vi.useFakeTimers()
+    server.stateTakesMs = 1_500
+    render(<App />)
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    server.stateTakesMs = 0
+    server.state = { ...server.state, jobs: [job('a')] }
+    await act(() => vi.advanceTimersByTimeAsync(600))
+    expect(screen.getByText('a.mp3')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(450))
+    expect(screen.getByText('a.mp3')).toBeInTheDocument()
   })
 })
